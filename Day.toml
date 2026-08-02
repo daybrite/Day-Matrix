@@ -1,0 +1,22 @@
+# Day.toml — the matrix app's Day manifest (docs/cli.md). `name`/`version` come from
+# Cargo.toml's [package].
+schema = 1
+
+[app]
+id = "dev.daybrite.matrix"
+title = "Matrix"
+build = 1
+# harmony-arkui is deliberately absent: day-piece-remote-image ships no ArkUI renderer yet,
+# and the app declares no arkui feature.
+targets = [
+  "macos-appkit",
+  "macos-gtk",
+  "macos-qt",
+  "windows-xaml",
+  "ios-uikit",
+  "android-mdc",
+]
+
+[window]
+width = 1100
+height = 760

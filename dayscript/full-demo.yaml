@@ -1,0 +1,23 @@
+# CONTRACT: starts signed OUT — a restored session skips the login screen and the login
+# steps fail. Reset first:   rm -rf ~/.daybrite-matrix   (or Settings → Sign out).
+name: matrix-full-demo
+description: Full flow against local Conduit — login as alice, room list, open the test room, send.
+flow:
+  - wait_for: { id: login-title }
+  # Explicit homeserver: the field prefills from the SAVED default (settings), which may
+  # point anywhere — the demo must not depend on it.
+  - input: { id: login-homeserver, text: "http://localhost:6167" }
+  - input: { id: login-username, text: "@alice:localhost" }
+  - input: { id: login-password, text: "alicepass123" }
+  - tap: { id: login-submit }
+  # Sync + first room-list render: timing varies by target, so wait on state, not a pause.
+  - wait_for: { id: room-day-test-room, timeout_secs: 90 }
+  - screenshot: rooms
+  - tap: { id: room-day-test-room }
+  - wait_for: { id: composer-input, timeout_secs: 30 }
+  - pause: { secs: 6 }
+  - screenshot: timeline
+  - input: { id: composer-input, text: "Hello from the Day Matrix client!" }
+  - tap: { id: composer-send }
+  - pause: { secs: 4 }
+  - screenshot: sent

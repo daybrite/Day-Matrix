@@ -1,0 +1,23 @@
+# CONTRACT: starts signed OUT — reset the app first:  adb shell pm clear dev.daybrite.matrix
+# The Android emulator reaches the host's Conduit at 10.0.2.2 (the emulator's host alias),
+# not localhost. Everything else mirrors full-demo.yaml.
+name: matrix-full-demo-android
+description: Full flow against local Conduit from the Android emulator — login as alice, open the test room, send.
+flow:
+  - wait_for: { id: login-title }
+  - input: { id: login-homeserver, text: "http://10.0.2.2:6167" }
+  - input: { id: login-username, text: "@alice:localhost" }
+  - input: { id: login-password, text: "alicepass123" }
+  - tap: { id: login-submit }
+  # Sync + first room-list render: slower on the emulator than desktop (install + first
+  # launch + sync can stack up), so wait on state with a wide margin.
+  - wait_for: { id: room-day-test-room, timeout_secs: 150 }
+  - screenshot: rooms
+  - tap: { id: room-day-test-room }
+  - wait_for: { id: composer-input, timeout_secs: 30 }
+  - pause: { secs: 6 }
+  - screenshot: timeline
+  - input: { id: composer-input, text: "Hello from the Day Matrix client!" }
+  - tap: { id: composer-send }
+  - pause: { secs: 4 }
+  - screenshot: sent

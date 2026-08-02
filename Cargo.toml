@@ -1,0 +1,49 @@
+# Day-Matrix is its own workspace root (the heavy matrix-rust-sdk dependency tree stays
+# isolated from the day framework workspace).
+[workspace]
+resolver = "2"
+members = [".", "matrix-core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+
+[package]
+name = "matrix"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[features]
+# The default `mock` backend lets bare `cargo build` / rust-analyzer compile out of the box;
+# `day build` always passes `--no-default-features --features <backend>`, stripping it.
+default = ["mock"]
+appkit = ["day/appkit", "day-piece-remote-image/appkit"]
+gtk = ["day/gtk", "day-piece-remote-image/gtk"]
+qt = ["day/qt", "day-piece-remote-image/qt"]
+uikit = ["day/uikit", "day-piece-remote-image/uikit"]
+mdc = ["day/mdc", "day-piece-remote-image/mdc"]
+xaml = ["day/xaml", "day-piece-remote-image/xaml"]
+mock = ["day/mock", "day-piece-remote-image/mock"]
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+# The day framework resolves from git (the crates aren't on crates.io yet). Local development
+# against a checkout goes through the gitignored .cargo/config.toml [patch] table.
+day = { git = "https://github.com/daybrite/day.git" }
+matrix-core = { path = "matrix-core" }
+day-piece-remote-image = { git = "https://github.com/daybrite/day.git" }
+# Settings persistence: theme/language/default-homeserver (docs/prefs.md).
+day-part-prefs = { git = "https://github.com/daybrite/day.git" }
+
+[build-dependencies]
+# Typed localization constants (res::str::…) + the res::locales catalog from resource/.
+day-build = { git = "https://github.com/daybrite/day.git" }
+
+[[bin]]
+name = "matrix"
+path = "src/main.rs"
