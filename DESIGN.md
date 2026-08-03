@@ -2,8 +2,9 @@
 
 A full-featured Matrix chat client built on the `day` native-UI framework, using
 [matrix-rust-sdk](https://github.com/matrix-org/matrix-rust-sdk) for all protocol + E2E encryption.
-Targets every Day backend: macOS (AppKit), Linux (GTK, Qt), Windows (XAML), iOS (UIKit),
-Android (mdc/JNI), HarmonyOS (ArkUI).
+Targets six Day backends: macOS (AppKit), Linux (GTK, Qt), Windows (XAML), iOS (UIKit),
+Android (mdc/JNI). HarmonyOS (ArkUI) and web (DOM) are out: the app declares no arkui/dom
+feature, and the matrix-rust-sdk stack has no wasm build. CI builds exactly those six.
 
 This file is the source of truth for the plan and survives context compaction. Update the
 **Progress log** at the bottom as work lands.
@@ -306,3 +307,16 @@ on the main thread, so the closure stays Send. NEVER call `state()` off the main
   `st.current_room` selection, so opening a room in its own `WindowKind::Normal` window first
   needs matrix-core to parameterize the timeline (and its live-event subscription) per view
   rather than per process.
+
+- **Preferences registration + CI corrections (2026-08-03)**: the entry above described the
+  window, but `root()` never called `register_preferences_with`, so `open_preferences()` logged
+  "without register_preferences — ignored" and the Settings button was dead on every
+  MultiWindow backend (appkit/gtk/qt/xaml/android). Registered it, and `settings-done` now
+  routes through `settings::hide()`, which closes the `day.preferences` window when one is open
+  and clears the overlay otherwise. CI was also asking for targets this app does not build
+  (harmony-arkui, web-dom, plus a Pages deploy of a web dist that never exists) and, with no
+  `scripts:` input, ran all four dayscripts on every target — three of which need a live local
+  Conduit. It now builds the six real targets and runs `dayscript/login-render.yaml`, whose
+  settings captures name the preferences window (`window: day.preferences`) everywhere except
+  the iPhone-class uikit overlay. Verified 28/28 on macos-appkit (en/fr/ar/zh-CN), macos-gtk,
+  macos-qt, ios-uikit.

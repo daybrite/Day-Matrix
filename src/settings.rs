@@ -33,6 +33,16 @@ pub fn show() {
     }
 }
 
+/// Dismiss settings, whichever way [`show`] presented it: close the preferences window if one
+/// is open (`day.preferences` is the singleton key the framework opens it under — see
+/// docs/windows.md), else clear the in-app overlay.
+pub fn hide() {
+    match day::window_by_key("day.preferences") {
+        Some(window) => window.close(),
+        None => open().set(false),
+    }
+}
+
 fn system_locale() -> String {
     SYSTEM_LOCALE.with(|c| {
         c.get()
@@ -294,7 +304,7 @@ pub fn settings_view() -> AnyPiece {
             .id("settings-title"),
         spacer(),
         button(res::str::settings_done())
-            .action(move || open().set(false))
+            .action(hide)
             .prominent()
             .id("settings-done"),
     ))

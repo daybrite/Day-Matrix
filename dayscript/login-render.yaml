@@ -19,15 +19,23 @@ flow:
   - input: { id: settings-homeserver, text: "https://matrix.example.org" }
   - tap: { id: settings-homeserver-save }
   - assert_visible: { id: settings-homeserver-saved }
-  - screenshot: settings
+  # Where the backend has Cap::MultiWindow, settings::show opens the registered preferences
+  # window and the login card stays put in the primary one — so a plain capture would shoot
+  # the login screen. Name the window instead; the iPhone-class uikit path (no MultiWindow)
+  # swaps the primary window's content in place and captures as-is. Only the CAPTURES split:
+  # element lookup already spans open windows, so the assertions above and below don't.
+  - screenshot: { name: settings, window: day.preferences, skip_on: [ios-uikit] }
+  - screenshot: { name: settings, only_on: [ios-uikit] }
 
   # Theme: force dark, shoot, force light, shoot, back to system. The palette closures
   # recolor in place — no rebuild. Skipped where the backend reports no Cap::Appearance
   # (the app hides the card there): Qt, XAML, Android, ArkUI.
   - select: { id: settings-theme, index: 1, skip_on: [macos-qt, linux-qt, windows-qt, windows-xaml, android-mdc, harmony-arkui] }
-  - screenshot: { name: settings-dark, skip_on: [macos-qt, linux-qt, windows-qt, windows-xaml, android-mdc, harmony-arkui] }
+  - screenshot: { name: settings-dark, window: day.preferences, skip_on: [macos-qt, linux-qt, windows-qt, windows-xaml, android-mdc, harmony-arkui, ios-uikit] }
+  - screenshot: { name: settings-dark, only_on: [ios-uikit] }
   - select: { id: settings-theme, index: 0, skip_on: [macos-qt, linux-qt, windows-qt, windows-xaml, android-mdc, harmony-arkui] }
-  - screenshot: { name: settings-light, skip_on: [macos-qt, linux-qt, windows-qt, windows-xaml, android-mdc, harmony-arkui] }
+  - screenshot: { name: settings-light, window: day.preferences, skip_on: [macos-qt, linux-qt, windows-qt, windows-xaml, android-mdc, harmony-arkui, ios-uikit] }
+  - screenshot: { name: settings-light, only_on: [ios-uikit] }
   - select: { id: settings-theme, index: 2, skip_on: [macos-qt, linux-qt, windows-qt, windows-xaml, android-mdc, harmony-arkui] }
 
   # Language: French re-strings live; System restores the run locale.

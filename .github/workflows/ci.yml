@@ -10,21 +10,22 @@ on:
 
 permissions:
   contents: write # release-asset upload on tag builds
-  pages: write    # web-dom → GitHub Pages (deploy-web)
-  id-token: write # deploy-pages OIDC token (deploy-web)
 
 jobs:
   app:
     uses: daybrite/actions/.github/workflows/build-day-app.yml@main
     secrets: inherit
     with:
-      targets: windows-xaml, macos-appkit, linux-gtk, linux-qt, ios-uikit, android-mdc, harmony-arkui, web-dom
+      # The six targets Day.toml declares. harmony-arkui and web-dom are deliberately absent:
+      # the app declares no arkui/dom feature and has no platform/ohos project, and the
+      # matrix-rust-sdk stack (tokio multi-thread + bundled SQLite) has no wasm build. There
+      # is no web dist to publish either, so deploy-web stays off.
+      targets: windows-xaml, macos-appkit, linux-gtk, linux-qt, ios-uikit, android-mdc
       # main until the next day release: the flatpak/MSIX default-icon fallback (needed by apps
       # without resource/icons/, like this one) is newer than the latest published CLI.
       day-version: main
-      #scripts: scripts/weather.yaml
-      #launch-env: WEATHER_MOCK=1
-      #locales: en fr ar zh-CN
-      # Publish the web build to GitHub Pages on every push to main (empty tag-pattern → the
-      # default-branch mode). Native release assets still attach on vX.Y.Z tags, independently.
-      deploy-web: true
+      # Named rather than "auto": the other three dayscripts drive a real login against a local
+      # Conduit homeserver, which CI has no account on. login-render exercises the sign-in and
+      # settings surfaces with no server at all.
+      scripts: dayscript/login-render.yaml
+      locales: en fr ar zh-CN

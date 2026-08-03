@@ -51,6 +51,17 @@ pub fn root() -> AnyPiece {
     res::locales::install();
     settings::apply_startup();
     theme::apply_startup();
+    // The settings screen as the platform's preferences surface (docs/windows.md): a singleton
+    // window on desktop — which also lights up the automatic Settings…/⌘, menu item — and the
+    // cover elsewhere. Without this registration `settings::show()` has nothing to open.
+    day::register_preferences_with(
+        WindowOptions {
+            title: res::str::settings_title().format(),
+            size: Size::new(520.0, 640.0),
+            ..Default::default()
+        },
+        settings::settings_view,
+    );
     ensure_init();
     let st = matrix_core::state();
     let showing_settings = settings::open();
